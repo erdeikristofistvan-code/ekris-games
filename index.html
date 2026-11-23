@@ -731,7 +731,7 @@ const Music=(()=>{
   return {
     sfx,
     get on(){return on;},
-    start(){ on=true; startSrc(); },
+    start(){ if(on) return; on=true; startSrc(); },
     stop(){ on=false; stopGen(); if(au) au.pause(); applyVol(); },
     setVol(v){ vol=v; applyVol(); },
     setSource(s){ src=s; if(on) startSrc(); }
@@ -788,7 +788,7 @@ $('#bMusDel').onclick=async()=>{
 // a böngésző csak felhasználói kattintás után engedi a hangot, ezért az első kattintásra indul
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,function once(e){
   if(e.target&&e.target.id==='bMusic') return;
-  removeEventListener('pointerdown',once); removeEventListener('keydown',once);
+  removeEventListener(e.type,once,true);
   if(musicPref.on) Music.start();
 },true));
 
