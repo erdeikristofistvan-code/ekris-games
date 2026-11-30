@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="eg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b0f2e"/>
+      <stop offset=".55" stop-color="#3a1d6e"/>
+      <stop offset="1" stop-color="#c2467f"/>
+    </linearGradient>
+    <linearGradient id="nap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe27a"/>
+      <stop offset="1" stop-color="#ff5e8a"/>
+    </linearGradient>
+    <pattern id="csillag" width="240" height="220" patternUnits="userSpaceOnUse">
+      <g fill="#fff">
+        <circle cx="20" cy="30" r="1.8"/><circle cx="130" cy="14" r="1" opacity=".6"/>
+        <circle cx="200" cy="90" r="1.4" opacity=".8"/><circle cx="70" cy="120" r="1" opacity=".5"/>
+        <circle cx="160" cy="170" r="2" opacity=".7"/><circle cx="30" cy="195" r="1.2" opacity=".4"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#eg)"/>
+  <rect width="1920" height="620" fill="url(#csillag)"/>
+  <circle cx="960" cy="760" r="260" fill="url(#nap)"/>
+  <path fill="#4a1f6b" d="M0 780 260 610l210 150 250-210 280 260 250-190 270 200 220-170 180 120V1080H0z"/>
+  <path fill="#2a1250" d="M0 880 230 760l270 140 300-170 330 190 300-150 270 130 220-90V1080H0z"/>
+  <path fill="#120a2b" d="M0 960c320-70 640 40 960 0s640-70 960-10v130H0z"/>
+</svg>

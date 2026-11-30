@@ -10,7 +10,8 @@ Böngészős kirakós játék. A feltöltött képek, zenék és a háttérbeál
 
 ## Telepítés ingyenes PHP tárhelyre
 1. Válassz olyan tárhelyet, ahol van **PHP 7.4 vagy újabb**, FTP vagy fájlkezelő, és a mappák írhatók.
-2. Töltsd fel az `index.html` és az `api.php` fájlt a tárhely webgyökerébe (általában `htdocs` vagy `public_html`).
+2. A tárhely webgyökerébe (általában `htdocs` vagy `public_html`) töltsd fel a gyűjtemény kezdőlapját (`index.html`,
+   `hatter.svg`), mellé pedig a `puzzle` mappát (`index.html`, `api.php`, `kezdokep.svg`).
 3. Nyisd meg a weboldal címét. Az első feltöltéskor létrejön a `data` mappa. Ha hibát kapsz, hogy nem írható, állíts be
    írási jogot a mappára a fájlkezelőben (755 vagy 775).
 4. Ha egy nagyobb kép vagy zene feltöltése hibával áll meg, a tárhely `upload_max_filesize` / `post_max_size` korlátja

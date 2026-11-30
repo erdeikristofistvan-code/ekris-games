@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="eg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e3c72"/>
+      <stop offset=".55" stop-color="#f6a65a"/>
+      <stop offset="1" stop-color="#ffe1a8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#eg)"/>
+  <circle cx="860" cy="330" r="140" fill="#fff6c9" opacity=".25"/>
+  <circle cx="860" cy="330" r="90" fill="#fff6c9"/>
+  <path fill="#6a4c93" d="M0 440C150 350 280 500 430 430S700 360 850 440s250 10 350-40V800H0z"/>
+  <path fill="#4b3869" d="M0 530C170 450 300 570 480 510s300-60 440 10 200-10 280-30V800H0z"/>
+  <path fill="#2d2a4a" d="M0 590C200 540 330 640 540 590s330-40 460 10 150 0 200-10V800H0z"/>
+  <path fill="#1b2a2f" d="M0 670C240 630 400 700 640 665s380-20 560 15V800H0z"/>
+  <!-- kirakós vágásvonalak -->
+  <g fill="none" stroke="#fff" stroke-width="5" opacity=".75">
+    <path d="M400 0V150c0 30 60 5 60 50s-60 20-60 50V400c0 30-60 5-60 50s60 20 60 50V800"/>
+    <path d="M800 0V150c0 30-60 5-60 50s60 20 60 50V400c0 30 60 5 60 50s-60 20-60 50V800"/>
+    <path d="M0 400H150c30 0 5-60 50-60s20 60 50 60H550c30 0 5 60 50 60s20-60 50-60H950c30 0 5-60 50-60s20 60 50 60h150"/>
+  </g>
+</svg>

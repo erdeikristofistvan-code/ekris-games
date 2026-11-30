@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pingpong</title>
+<style>
+  /* A képernyő az uj_terv.png, rajta láthatatlan gombok. Indítás után a saját ütő külön képként mozog. */
+  html,body{margin:0;height:100%;overflow:hidden;background:#1b1233;user-select:none}
+  /* a kép arányától eltérő képernyőn a szélek elmosott háttérrel telnek meg, így semmi nem vágódik le */
+  body::before{content:"";position:fixed;inset:-40px;background:url("uj_terv.png") center/cover;filter:blur(24px) brightness(.55)}
+  #kepernyo{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+            width:min(100vw,100vh * 1584 / 993);aspect-ratio:1584/993}
+  img{position:absolute;display:block;pointer-events:none}
+  #hatter{left:0;top:0;width:100%;height:100%}
+  #folt{left:42.172%;top:59.416%;width:13.131%;height:23.565%;visibility:hidden}
+  #uto{left:43.182%;top:59.617%;width:10.985%;height:21.450%;visibility:hidden}
+  .fut #folt,.fut #uto{visibility:visible}
+  button{position:absolute;padding:0;border:0;border-radius:1.2vmin;background:transparent;cursor:pointer;touch-action:none}
+  button:hover{background:#ffffff26}
+  button:active{background:#00000033}
+  button:focus-visible{outline:3px solid #fff}
+  .fut #inditas{background:#000a;cursor:default}
+</style>
+</head>
+<body>
+
+<div id="kepernyo">
+  <img id="hatter" src="uj_terv.png" alt="Pingpong pálya. Eredmény 8:3, 82 kupa, 34 érme. Felül az ellenfél piros ütője, alul a saját kék ütőd.">
+  <img id="folt" src="folt.png" alt="">
+  <img id="uto" src="uto.png" alt="">
+
+  <!-- gombok helye a képen (százalékban) -->
+  <button type="button" id="shop"       aria-label="Shop"            style="left:.6%;top:5%;width:19.9%;height:14%"></button>
+  <button type="button" id="beallitas"  aria-label="Beállítások"     style="left:1.8%;top:84.2%;width:7.1%;height:10.8%"></button>
+  <button type="button" id="info"       aria-label="Információ"      style="left:10.2%;top:84.4%;width:7%;height:10.6%"></button>
+  <button type="button" id="inditas"    aria-label="Játék indítása"  style="left:30.4%;top:83.2%;width:39%;height:13%"></button>
+  <button type="button" id="inventory"  aria-label="Inventory"       style="left:81.7%;top:81.8%;width:17%;height:13.1%"></button>
+  <!-- az alsó nyilak: nyomva tartva (egérrel vagy ujjal) is mozgatják az ütőt -->
+  <button type="button" id="balra"      aria-label="Ütő balra"       style="left:33.2%;top:62.6%;width:8%;height:8.6%"></button>
+  <button type="button" id="jobbra"     aria-label="Ütő jobbra"      style="left:56.2%;top:62.6%;width:8%;height:8.6%"></button>
+</div>
+
+<script>
+const SEBESSEG = 750;     // képpont / másodperc (a kép saját méretében)
+const HATAR = 400;        // ennyit mehet az ütő középről balra vagy jobbra
+const kepernyo = document.getElementById('kepernyo');
+const uto = document.getElementById('uto');
+const inditas = document.getElementById('inditas');
+
+let fut = false, x = 0, elozo = 0;
+const lenyomva = { billentyu: new Set(), gomb: new Set() };
+
+inditas.onclick = () => {
+  if (fut) return;
+  fut = true;
+  kepernyo.classList.add('fut');
+  inditas.blur();
+  elozo = performance.now();
+  requestAnimationFrame(lepes);
+};
+
+function irany() {
+  const van = i => lenyomva.billentyu.has(i) || lenyomva.gomb.has(i);
+  return (van('ArrowRight') ? 1 : 0) - (van('ArrowLeft') ? 1 : 0);
+}
+
+function lepes(most) {
+  const dt = Math.min(.05, Math.max(0, (most - elozo) / 1000));
+  elozo = most;
+  x = Math.max(-HATAR, Math.min(HATAR, x + irany() * SEBESSEG * dt));
+  // a translateX az ütő saját szélességéhez (174 képpont) viszonyít
+  uto.style.transform = `translateX(${x / 174 * 100}%)`;
+  requestAnimationFrame(lepes);
+}
+
+addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  lenyomva.billentyu.add(e.key);
+});
+addEventListener('keyup', e => lenyomva.billentyu.delete(e.key));
+addEventListener('blur', () => { lenyomva.billentyu.clear(); lenyomva.gomb.clear(); });
+
+for (const [id, i] of [['balra', 'ArrowLeft'], ['jobbra', 'ArrowRight']]) {
+  const g = document.getElementById(id);
+  g.addEventListener('pointerdown', e => { g.setPointerCapture(e.pointerId); lenyomva.gomb.add(i); });
+  for (const veg of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    g.addEventListener(veg, () => lenyomva.gomb.delete(i));
+  g.addEventListener('contextmenu', e => e.preventDefault());
+}
+</script>
+</body>
+</html>
