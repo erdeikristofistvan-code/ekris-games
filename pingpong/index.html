@@ -5,89 +5,241 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pingpong</title>
 <style>
-  /* A képernyő az uj_terv.png, rajta láthatatlan gombok. Indítás után a saját ütő külön képként mozog. */
+  /* A háttér a tiszta háttér.png, rá kerülnek az elemek, a gombok és az egérrel húzható saját ütő. */
   html,body{margin:0;height:100%;overflow:hidden;background:#1b1233;user-select:none}
   /* a kép arányától eltérő képernyőn a szélek elmosott háttérrel telnek meg, így semmi nem vágódik le */
-  body::before{content:"";position:fixed;inset:-40px;background:url("uj_terv.png") center/cover;filter:blur(24px) brightness(.55)}
+  body::before{content:"";position:fixed;inset:-40px;background:url("háttér.png") center/cover;filter:blur(24px) brightness(.55)}
   #kepernyo{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
             width:min(100vw,100vh * 1584 / 993);aspect-ratio:1584/993}
-  img{position:absolute;display:block;pointer-events:none}
-  #hatter{left:0;top:0;width:100%;height:100%}
-  #folt{left:42.172%;top:59.416%;width:13.131%;height:23.565%;visibility:hidden}
-  #uto{left:43.182%;top:59.617%;width:10.985%;height:21.450%;visibility:hidden}
-  .fut #folt,.fut #uto{visibility:visible}
+  img,svg{position:absolute;display:block;pointer-events:none}
+  #hatter,#elemek{left:0;top:0;width:100%;height:100%}
+  #elemek text{font:900 115px "Arial Black",Arial,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#0b1030;stroke-width:8px}
+  #elemek .kicsi{font-size:62px}
   button{position:absolute;padding:0;border:0;border-radius:1.2vmin;background:transparent;cursor:pointer;touch-action:none}
   button:hover{background:#ffffff26}
   button:active{background:#00000033}
   button:focus-visible{outline:3px solid #fff}
-  .fut #inditas{background:#000a;cursor:default}
+  #inditas{overflow:hidden}
+  #inditas img{width:105.64%;left:-2.82%;top:-23.6%}
+  #inditas:hover{background:transparent;filter:brightness(1.12)}
+  #inditas:active{background:transparent;filter:brightness(.85)}
+  .fut #inditas,.fut #nyilak{visibility:hidden}
+  #labda{visibility:hidden;fill:#fff6e0;stroke:#0b1030;stroke-width:5px}
+  .fut #labda{visibility:visible}
+  #elemek #vege{font-size:96px;fill:#fff;stroke-width:16px}
+  .fut #vege{visibility:hidden}
+  .fut #uto{pointer-events:auto;cursor:grab;touch-action:none}
+  .fut #uto.huzas{cursor:grabbing}
 </style>
 </head>
 <body>
 
 <div id="kepernyo">
-  <img id="hatter" src="uj_terv.png" alt="Pingpong pálya. Eredmény 8:3, 82 kupa, 34 érme. Felül az ellenfél piros ütője, alul a saját kék ütőd.">
-  <img id="folt" src="folt.png" alt="">
-  <img id="uto" src="uto.png" alt="">
+  <img id="hatter" src="háttér.png" alt="Pingpong pálya. Eredmény 8:3, 82 kupa, 34 érme. Felül az ellenfél piros ütője, alul a saját kék ütőd.">
+
+  <!-- a koordináták a kép saját méretében (1584 x 993) vannak -->
+  <svg id="elemek" viewBox="0 0 1584 993" aria-hidden="true">
+    <!-- az ellenfél ütője az uj_terv.png-ből, körvonal mentén kivágva -->
+    <clipPath id="kivagas">
+      <polygon transform="translate(700 175) scale(.16667)" points="420,40 630,36 720,70 800,120 865,190 900,260 900,420 870,510 820,580 750,650 680,690 610,705 500,715 460,750 440,810 420,890 390,970 340,990 220,980 172,940 170,880 220,800 265,720 285,670 250,650 180,620 120,550 92,470 92,380 110,310 150,240 220,150 300,90 370,60"/>
+    </clipPath>
+    <g id="piros"><image href="uj_terv.png" width="1584" height="993" clip-path="url(#kivagas)"/></g>
+
+    <!-- a saját ütő melletti nyilak: indításkor eltűnnek -->
+    <clipPath id="nyil-kivagas">
+      <polygon points="528,666 578,626 589,630 589,650 649,650 649,681 589,681 589,702 578,707"/>
+      <polygon points="1014,666 962,626 952,630 952,650 892,650 892,681 952,681 952,702 962,707"/>
+    </clipPath>
+    <image id="nyilak" href="uj_terv.png" width="1584" height="993" clip-path="url(#nyil-kivagas)"/>
+
+    <text id="pont-kek" x="703" y="127" fill="#c8ecff">8</text>
+    <text id="pont-piros" x="882" y="127" fill="#ffe2e2">3</text>
+    <text class="kicsi" x="1271" y="127" fill="#fff">82</text>
+    <text class="kicsi" x="1506" y="125" fill="#fff">34</text>
+
+    <image id="uto" href="uto.png" x="684" y="592" width="174" height="213"/>
+
+    <circle id="labda" cx="783" cy="255" r="11"/>
+
+    <!-- a játék végén ide kerül, ki nyert -->
+    <text id="vege" x="792" y="525"></text>
+  </svg>
 
   <!-- gombok helye a képen (százalékban) -->
   <button type="button" id="shop"       aria-label="Shop"            style="left:.6%;top:5%;width:19.9%;height:14%"></button>
   <button type="button" id="beallitas"  aria-label="Beállítások"     style="left:1.8%;top:84.2%;width:7.1%;height:10.8%"></button>
-  <button type="button" id="info"       aria-label="Információ"      style="left:10.2%;top:84.4%;width:7%;height:10.6%"></button>
-  <button type="button" id="inditas"    aria-label="Játék indítása"  style="left:30.4%;top:83.2%;width:39%;height:13%"></button>
+  <button type="button" id="inditas"    aria-label="Játék indítása"  style="left:29.99%;top:82.18%;width:39.96%;height:15.26%"><img src="játékkezdés.png" alt=""></button>
   <button type="button" id="inventory"  aria-label="Inventory"       style="left:81.7%;top:81.8%;width:17%;height:13.1%"></button>
-  <!-- az alsó nyilak: nyomva tartva (egérrel vagy ujjal) is mozgatják az ütőt -->
-  <button type="button" id="balra"      aria-label="Ütő balra"       style="left:33.2%;top:62.6%;width:8%;height:8.6%"></button>
-  <button type="button" id="jobbra"     aria-label="Ütő jobbra"      style="left:56.2%;top:62.6%;width:8%;height:8.6%"></button>
 </div>
 
 <script>
-const SEBESSEG = 750;     // képpont / másodperc (a kép saját méretében)
 const HATAR = 400;        // ennyit mehet az ütő középről balra vagy jobbra
 const kepernyo = document.getElementById('kepernyo');
 const uto = document.getElementById('uto');
 const inditas = document.getElementById('inditas');
 
-let fut = false, x = 0, elozo = 0;
-const lenyomva = { billentyu: new Set(), gomb: new Set() };
+let fut = false, x = 0;
 
 inditas.onclick = () => {
   if (fut) return;
   fut = true;
+  pont.kek = pont.piros = 0;
+  alaphelyzet();
   kepernyo.classList.add('fut');
+  pontKiir();
   inditas.blur();
+  adogatas();
   elozo = performance.now();
   requestAnimationFrame(lepes);
 };
 
-function irany() {
-  const van = i => lenyomva.billentyu.has(i) || lenyomva.gomb.has(i);
-  return (van('ArrowRight') ? 1 : 0) - (van('ArrowLeft') ? 1 : 0);
+function mozgat(uj) {
+  x = Math.max(-HATAR, Math.min(HATAR, uj));
+  uto.setAttribute('transform', `translate(${x} 0)`);
+}
+
+// az ütő húzása egérrel vagy ujjal (csak indítás után kap eseményt)
+let fogas = null;   // ennyivel van az ütő eltolása a mutatótól, a kép saját méretében
+const mutatoX = e => e.clientX * 1584 / kepernyo.getBoundingClientRect().width;
+uto.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  uto.setPointerCapture(e.pointerId);
+  uto.classList.add('huzas');
+  fogas = x - mutatoX(e);
+});
+uto.addEventListener('pointermove', e => { if (fogas !== null) mozgat(mutatoX(e) + fogas); });
+uto.addEventListener('lostpointercapture', () => { fogas = null; uto.classList.remove('huzas'); });
+
+// --- labda ---
+// t: mélység (0 = az ellenfél ütője, 1 = a saját ütő); a koordináták a kép saját méretében
+const labda = document.getElementById('labda');
+const GYOZELEM = 11;      // eddig tart a játék, de legalább 2 pont különbség kell
+const IDO = 1.1;          // ennyi másodperc alatt ér át a labda az egyik ütőtől a másikig
+const PIROS_X = 783, PIROS_Y = 255, KEK_X = 771, KEK_Y = 665;
+const PIROS_TALALAT = 70; // a piros ütő ennyire éri el oldalra a labdát
+const PIROS_HATAR = 280;  // ennyit mehet a piros ütő középről balra vagy jobbra
+const SZOG = 270;         // a kék ütő szélével eltalált labda ennyivel megy oldalra a túloldalon
+const TALALAT = 105;      // ennyire lehet oldalra a labda a kék ütő közepétől, hogy még eltalálja
+let t, irany, honnanX, hovaX, varakozas, elozo = performance.now();
+
+// az ellenfél ütője: px az eltolása középről, pSebesseg minden ütésnél más, ezért néha lemarad
+const piros = document.getElementById('piros');
+let px = 0, pSebesseg = 300;
+const pont = { kek: 0, piros: 0 };
+
+function pontKiir() {
+  document.getElementById('pont-kek').textContent = pont.kek;
+  document.getElementById('pont-piros').textContent = pont.piros;
+}
+
+function pirosMozog(dt) {
+  const cel = irany < 0 ? Math.max(-PIROS_HATAR, Math.min(PIROS_HATAR, hovaX - PIROS_X)) : 0;
+  const lep = (irany < 0 ? pSebesseg : 150) * dt;
+  px += Math.max(-lep, Math.min(lep, cel - px));
+  piros.setAttribute('transform', `translate(${px} 0)`);
+}
+
+function alaphelyzet() {
+  mozgat(0);
+  px = 0;
+  piros.removeAttribute('transform');
+}
+
+// valaki elérte a 11 pontot: eredmény kiírása, az indító gombbal új játék kezdhető
+function jatekVege() {
+  fut = false;
+  fogas = null;
+  kepernyo.classList.remove('fut');
+  uto.classList.remove('huzas');
+  alaphelyzet();
+  document.getElementById('vege').textContent = pont.kek > pont.piros ? 'NYERTÉL!' : 'VESZTETTÉL!';
+}
+
+// hangok: mindkét fájlban több koppanás van egymás után, ezekből egy-egy rövid részt játszunk le
+// (eleje másodpercben, hossza ezredmásodpercben)
+function hang(fajl, eleje, hossz) {
+  const a = new Audio(fajl);
+  a.preload = 'auto';
+  let vege;
+  return () => {
+    clearTimeout(vege);
+    a.currentTime = eleje;
+    a.play().catch(() => {});               // ha a böngésző nem engedi, a játék hang nélkül megy tovább
+    vege = setTimeout(() => a.pause(), hossz);
+  };
+}
+const utoSzol = hang('ütő.wav', 5.35, 250);       // az utolsó előtti koppanás
+const asztalSzol = hang('asztal.wav', .44, 300);  // az első koppanás
+
+// a kék ütő üt: minél inkább a bal széle ér a labdához, annál inkább balra megy, jobb szélnél jobbra
+function kekUt() {
+  const hol = (hovaX - (KEK_X + x)) / TALALAT;          // -1: bal szél, 0: közép, 1: jobb szél
+  utoSzol();
+  t = 1; irany = -1;
+  honnanX = hovaX;
+  hovaX = PIROS_X + hol * SZOG + (Math.random() - .5) * 40;
+  pSebesseg = 60 + Math.random() * 240;
+}
+
+// új labda az ellenfél ütőjétől, véletlen helyre a saját térfélen
+function adogatas() {
+  t = 0; irany = 1; varakozas = .6;
+  honnanX = PIROS_X + px; hovaX = veletlenCel();
+  rajzol();
+}
+
+function veletlenCel() { return KEK_X - 340 + Math.random() * 680; }
+
+const kozte = (a, b, u) => a + (b - a) * u;
+
+function rajzol() {
+  const u = irany > 0 ? t : 1 - t;                      // az út megtett része
+  const [pattanas, asztalY] = irany > 0 ? [.7, 590] : [.75, 375];
+  const [eleje, vege] = irany > 0 ? [PIROS_Y, KEK_Y] : [KEK_Y, PIROS_Y];
+  // két ív: ütőtől az asztalig, majd az asztalról a másik ütőig
+  const elso = u < pattanas;
+  const v = elso ? u / pattanas : (u - pattanas) / (1 - pattanas);
+  const y = (elso ? kozte(eleje, asztalY, v) : kozte(asztalY, vege, v)) - 4 * v * (1 - v) * (elso ? 130 : 60);
+  labda.setAttribute('cx', kozte(honnanX, hovaX, u));
+  labda.setAttribute('cy', y);
+  labda.setAttribute('r', Math.max(8, kozte(11, 22, t)));
 }
 
 function lepes(most) {
+  if (!fut) return;
   const dt = Math.min(.05, Math.max(0, (most - elozo) / 1000));
   elozo = most;
-  x = Math.max(-HATAR, Math.min(HATAR, x + irany() * SEBESSEG * dt));
-  // a translateX az ütő saját szélességéhez (174 képpont) viszonyít
-  uto.style.transform = `translateX(${x / 174 * 100}%)`;
-  requestAnimationFrame(lepes);
+  if (varakozas > 0) {                                  // adogatás előtt a labda a piros ütővel mozog
+    varakozas -= dt;
+    pirosMozog(dt);
+    honnanX = PIROS_X + px;
+    if (varakozas <= 0) utoSzol();                     // a piros ütő adogat
+    rajzol();
+  } else leptet(dt);
+  if (fut) requestAnimationFrame(lepes);
 }
 
-addEventListener('keydown', e => {
-  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-  e.preventDefault();
-  lenyomva.billentyu.add(e.key);
-});
-addEventListener('keyup', e => lenyomva.billentyu.delete(e.key));
-addEventListener('blur', () => { lenyomva.billentyu.clear(); lenyomva.gomb.clear(); });
-
-for (const [id, i] of [['balra', 'ArrowLeft'], ['jobbra', 'ArrowRight']]) {
-  const g = document.getElementById(id);
-  g.addEventListener('pointerdown', e => { g.setPointerCapture(e.pointerId); lenyomva.gomb.add(i); });
-  for (const veg of ['pointerup', 'pointercancel', 'lostpointercapture'])
-    g.addEventListener(veg, () => lenyomva.gomb.delete(i));
-  g.addEventListener('contextmenu', e => e.preventDefault());
+function leptet(dt) {
+  const elozoT = t;
+  t += irany * dt / IDO;
+  pirosMozog(dt);
+  // pattanás az asztalon: a saját térfélen t = .7, a túloldalon t = .25 (lásd rajzol)
+  if (irany > 0 ? elozoT < .7 && t >= .7 : elozoT > .25 && t <= .25) asztalSzol();
+  if (irany > 0 && elozoT < 1 && t >= 1 && Math.abs(hovaX - (KEK_X + x)) <= TALALAT) {
+    kekUt();                                            // eltalálta: vissza a túloldalra
+  } else if (irany < 0 && elozoT > 0 && t <= 0 && Math.abs(hovaX - (PIROS_X + px)) <= PIROS_TALALAT) {
+    utoSzol();
+    t = 0; irany = 1;                                   // a piros is eltalálta
+    honnanX = hovaX; hovaX = veletlenCel();
+  } else if (t > 1.35 || t < -.35) {                    // valaki elvétette: pont a másiknak
+    pont[t > 1 ? 'piros' : 'kek']++;
+    pontKiir();
+    if (Math.max(pont.kek, pont.piros) >= GYOZELEM && Math.abs(pont.kek - pont.piros) >= 2) jatekVege();
+    else adogatas();
+    return;
+  }
+  rajzol();
 }
 </script>
 </body>

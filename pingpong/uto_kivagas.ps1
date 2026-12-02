@@ -1,4 +1,4 @@
-# Az uj_terv.png-bol elkesziti a sajat utot (uto.png) es a helyere valo asztalfoltot (folt.png).
+# Az uj_terv.png-bol elkesziti a sajat utot (uto.png).
 Add-Type -AssemblyName System.Drawing
 $itt = Split-Path -Parent $MyInvocation.MyCommand.Path
 $src = New-Object System.Drawing.Bitmap "$itt\uj_terv.png"
@@ -19,31 +19,4 @@ $ecset.TranslateTransform(-684, -592)
 $g.FillPolygon($ecset, [System.Drawing.PointF[]]$poli)
 $g.Dispose()
 $uto.Save("$itt\uto.png")
-
-# --- folt: soronkent a ket szel kozotti szinatmenet, majd vissza a kozepvonal ---
-$x0 = 668; $y0 = 590; $w = 208; $h = 234
-$folt = New-Object System.Drawing.Bitmap $w, $h
-for ($j = 0; $j -lt $h; $j++) {
-    $y = $y0 + $j
-    $b = $src.GetPixel($x0 - 3, $y); $r = $src.GetPixel($x0 + $w + 2, $y)
-    for ($i = 0; $i -lt $w; $i++) {
-        $t = $i / ($w - 1)
-        $c = [System.Drawing.Color]::FromArgb(
-            [int]($b.R + ($r.R - $b.R) * $t), [int]($b.G + ($r.G - $b.G) * $t), [int]($b.B + ($r.B - $b.B) * $t))
-        $folt.SetPixel($i, $j, $c)
-    }
-    if ($y -lt 742) {   # kozepvonal az asztal szeleig
-        for ($x = 773; $x -le 785; $x++) { $folt.SetPixel($x - $x0, $j, $src.GetPixel($x, 580)) }
-    }
-}
-$folt.Save("$itt\folt.png")
-
-# --- ellenorzo kep (csak ha kerunk): az uto oldalra tolva ---
-if ($args.Count) {
-    $p = New-Object System.Drawing.Bitmap $src
-    $g = [System.Drawing.Graphics]::FromImage($p)
-    $g.DrawImage($folt, $x0, $y0, $w, $h)
-    $g.DrawImage($uto, 684 + 300, 592, 174, 213)
-    $g.Dispose(); $p.Save($args[0]); $p.Dispose()
-}
-$uto.Dispose(); $folt.Dispose(); $src.Dispose()
+$uto.Dispose(); $src.Dispose()
