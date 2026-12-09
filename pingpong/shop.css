@@ -1,0 +1,64 @@
+/* A bolt a bolt/ mappa képeiből áll, 1584 x 993-as vásznon; a shop.js méretezi a képernyőhöz. */
+#bolt{position:fixed;inset:0;z-index:10;overflow:hidden;background:#2a1a3c;font-family:"Segoe UI",Arial,sans-serif;color:#fff}
+#bolt[hidden]{display:none}
+#bolt .fal{position:absolute;left:0;top:0;width:100%;height:68%;background:url("bolt/fal.png") center top/cover}
+#bolt .padlo{position:absolute;left:0;bottom:0;width:100%;height:32%;background:url("bolt/padlo.png") center/cover}
+#bolt-vaszon{position:absolute;left:50%;top:50%;width:1584px;height:993px;transform-origin:center}
+#bolt img{position:static;display:block;pointer-events:none}
+#bolt svg{position:static;display:block;pointer-events:none}
+#bolt div,#bolt button{box-sizing:border-box}
+#bolt button{position:absolute;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;cursor:pointer}
+#bolt button:hover{background-color:transparent;filter:brightness(1.1)}
+#bolt button:active{background-color:transparent;filter:brightness(.9)}
+#bolt .hely{position:absolute}
+#bolt .kep{position:absolute;background-repeat:no-repeat;background-size:100% 100%}
+
+/* fejléc */
+#bolt .cim{left:589px;top:14px;width:408px;height:118px;background-image:url("bolt/cim.png");z-index:2;
+  display:flex;align-items:center;justify-content:center;padding-left:110px;color:#1d1530;font-size:62px;font-weight:900}
+#bolt .szamlalo{top:14px;width:207px;height:90px;display:flex;align-items:center;justify-content:center;padding-left:68px;font-size:46px;font-weight:900}
+
+/* keretek */
+#bolt .keret{background:#3d3557;background-clip:padding-box;border:22px solid transparent;border-radius:34px;
+  border-image:url("bolt/keret.png") 34 / 30px / 4px}
+
+/* fülek: az aktív a sárga, a másik a lila */
+#bolt button.ful{top:143px;width:374px;height:92px;display:flex;align-items:center;justify-content:center;gap:20px;
+  background:url("bolt/ful.png") center/100% 100% no-repeat;color:#e4d8ff;font-size:38px;font-weight:900}
+#bolt button.ful.aktiv{background-image:url("bolt/ful_aktiv.png");color:#1d1530}
+#bolt .vonal{left:70px;top:228px;width:1010px;height:14px;border-style:solid;border-width:0 7px;
+  border-image:url("bolt/vonal.png") 0 12 fill / 0 7px}
+
+/* kártyák */
+#bolt .racs{left:80px;top:248px;width:952px;height:528px;padding:12px;display:grid;grid-template-columns:repeat(4,224px);
+  grid-auto-rows:244px;gap:10px;overflow-y:auto;scroll-behavior:smooth;scrollbar-width:none}
+#bolt .racs::-webkit-scrollbar{display:none}
+#bolt button.kartya{position:relative;width:224px;height:244px;color:#1d1530;font-size:29px;font-weight:800}
+#bolt .kartya>.alap{position:absolute;left:0;top:0;width:224px;height:244px}
+#bolt .kartya.valasztott>.alap{left:-3px;top:-4px;width:231px;height:251px}
+#bolt .kartya>svg{position:absolute;left:22px;top:22px}
+#bolt .kartya .nev{position:absolute;left:0;top:144px;width:100%}
+#bolt .kartya .ar{position:absolute;left:0;top:184px;width:100%;justify-content:center}
+#bolt .ar{display:flex;align-items:center;gap:10px;font-size:36px;font-weight:900}
+#bolt .kartya>.pipa{position:absolute;right:-6px;top:-8px;width:66px}
+
+/* görgetés */
+#bolt button.nyil{left:1033px;width:42px;height:35px;background-size:100% 100%}
+#bolt .sav{left:1043px;top:294px;width:22px;height:438px}
+#bolt .sav>img{position:absolute;left:0;width:22px;height:219px;top:0}
+#bolt .sav>img.alja{top:219px;transform:scaleY(-1)}
+#bolt .csuszka{position:absolute;left:0;width:22px;border-style:solid;border-width:12px 0;
+  border-image:url("bolt/csuszka.png") 22 0 fill / 12px 0}
+
+/* alsó sáv */
+#bolt button.vissza{left:48px;top:818px;width:134px;height:131px;background:url("bolt/vissza.png") center/100% 100%}
+#bolt .leiras{left:208px;top:818px;width:1334px;height:126px;border-style:solid;border-width:27px 27px 27px 169px;
+  border-image:url("bolt/leiras.png") 30 30 30 190 fill / 27px 27px 27px 169px}
+#bolt .leiras>svg{position:absolute;left:-133px;top:-2px}
+#bolt .leiras>div{position:absolute;left:8px;top:-8px;white-space:nowrap}
+#bolt .leiras b{display:block;font-size:36px;line-height:1.25}
+#bolt .leiras span{font-size:25px;color:#d9d3ea}
+#bolt button.vasarlas{left:1063px;top:824px;width:456px;height:116px;display:flex;align-items:center;justify-content:center;gap:12px;
+  padding-left:116px;padding-right:14px;background:url("bolt/vasarlas.png") center/100% 100%;font-size:34px;font-weight:900;white-space:nowrap;
+  text-shadow:0 3px 0 #0006}
+#bolt button.vasarlas:disabled{filter:grayscale(1) brightness(.85);cursor:default}
