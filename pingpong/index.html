@@ -28,11 +28,14 @@
   #inditas img{width:105.64%;left:-2.82%;top:-23.6%}
   #inditas:hover{background:transparent;filter:brightness(1.12)}
   #inditas:active{background:transparent;filter:brightness(.85)}
-  .fut #inditas,.fut #nyilak{visibility:hidden}
+  .fut #inditas,.fut #nyilak{visibility:hidden}  /* az indító gomb csak mérkőzésen kívül látszik */
   #labda{visibility:hidden;fill:#fff6e0;stroke:#0b1030;stroke-width:5px}
   .fut #labda{visibility:visible}
   #elemek #vege{font-size:96px;fill:#fff;stroke-width:16px}
   .fut #vege{visibility:hidden}
+  /* az eredményjelző csak mérkőzés közben látszik */
+  #jelzo,#pont-kek,#pont-piros{visibility:hidden}
+  .fut #jelzo,.fut #pont-kek,.fut #pont-piros{visibility:visible}
   .fut #uto{pointer-events:auto;cursor:grab;touch-action:none}
   .fut #uto.huzas{cursor:grabbing}
 </style>
@@ -65,7 +68,10 @@
     </clipPath>
     <image id="nyilak" href="uj_terv.png" width="1584" height="993" clip-path="url(#nyil-kivagas)"/>
 
-    <text id="pont-kek" x="703" y="127" fill="#c8ecff">8</text>
+    <!-- az üres eredményjelző: csak mérkőzés közben látszik (a külső széle a 598,12 – 985,168 téglalapra illeszkedik) -->
+    <image id="jelzo" href="eredmeny_jelzo.png" x="576" y="-1" width="431.8" height="182.3" preserveAspectRatio="none"/>
+
+    <text id="pont-kek"x="703" y="127" fill="#c8ecff">8</text>
     <text id="pont-piros" x="882" y="127" fill="#ffe2e2">3</text>
     <text id="kupa-szam" class="kicsi" x="1271" y="127" fill="#fff"></text>
     <text id="erme-szam" class="kicsi" x="1506" y="125" fill="#fff"></text>
@@ -101,6 +107,7 @@ let fut = false, x = 0;
 inditas.onclick = () => {
   if (fut) return;
   fut = true;
+  clearTimeout(vegeIdo);
   pont.kek = pont.piros = 0;
   alaphelyzet();
   kepernyo.classList.add('fut');
@@ -175,8 +182,12 @@ function jatekVege() {
   kepernyo.classList.remove('fut');
   uto.classList.remove('huzas');
   alaphelyzet();
-  document.getElementById('vege').textContent = pont.kek > pont.piros ? 'NYERTÉL!' : 'VESZTETTÉL!';
+  const vege = document.getElementById('vege');
+  vege.textContent = pont.kek > pont.piros ? 'NYERTÉL!' : 'VESZTETTÉL!';
+  clearTimeout(vegeIdo);
+  vegeIdo = setTimeout(() => { vege.textContent = ''; }, 3000);   // 3 mp után eltűnik
 }
+let vegeIdo;
 
 // hangok: mindkét fájlban több koppanás van egymás után, ezekből egy-egy rövid részt játszunk le
 // (eleje másodpercben, hossza ezredmásodpercben)
