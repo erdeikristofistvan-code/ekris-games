@@ -1,4 +1,4 @@
-// A bolt elemeit vágja ki a két tervrajzból a bolt/ mappába. Futtatás:  node bolt_kivagas.js
+// A bolt elemeit vágja ki az elemlapokból a bolt/ mappába. Futtatás:  node bolt_kivagas.js
 // Semmit nem rajzol át: a képpontokat változtatás nélkül másolja.
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const itt = __dirname, ki = path.join(itt, 'bolt');
@@ -43,36 +43,63 @@ function ment(nev, w, h, pont) {
 const kivag = (kep, nev, [x0, y0, w, h]) => ment(nev, w, h, (x, y) => kep.pont(x0 + x, y0 + y));
 
 // ---------- elemlap ----------
-const lap = olvas('Asztali játékbolt UI elemek.png');
+const lap = olvas('bolt_object_sheet.png');
 const ELEMEK = {
-  cim: [19, 23, 428, 124], ful_aktiv: [460, 45, 282, 89], ful: [743, 45, 285, 89],
-  kupa_doboz: [1040, 41, 228, 99], erme_doboz: [1288, 41, 230, 99],
-  ikon_minta: [36, 181, 90, 82], ikon_szin: [155, 178, 101, 87], pipa: [60, 286, 74, 63],
-  fel: [38, 394, 91, 75], le: [37, 489, 91, 75], sav: [158, 388, 42, 100], csuszka: [158, 490, 42, 132],
-  kartya_valasztott: [284, 175, 202, 227], kartya: [495, 177, 196, 223],
-  labda: [1268, 171, 91, 90], uto: [1228, 274, 166, 190], asztal: [1141, 470, 356, 207],
-  vissza: [21, 679, 138, 135], leiras: [187, 678, 807, 142], vasarlas: [1034, 691, 474, 121],
-  keret: [16, 845, 544, 162], vonal: [748, 859, 147, 27], fal: [975, 840, 266, 161], padlo: [1259, 845, 262, 153],
+  cim: [30, 22, 402, 118], pipa: [1128, 545, 90, 72], vissza: [996, 541, 104, 90], vasarlas: [1252, 641, 368, 76],
+  sor: [980, 271, 706, 66], sor_valasztott: [385, 200, 556, 64], elonezet: [19, 166, 327, 525], 
+  fel: [1713, 173, 44, 38], le: [1713, 495, 44, 38], csuszka: [1718, 222, 34, 167], sav: [1724, 400, 24, 80],
+  erme: [1505, 765, 100, 95],
 };
 for (const [nev, doboz] of Object.entries(ELEMEK)) kivag(lap, nev, doboz);
 
-// érme ikon az érmedobozból: a doboz sötétkék hátterét a szélektől befelé átlátszóvá tesszük
+// Felirat nélküli változat: a feliratos részt soronként a mellette lévő tiszta oszlop színével töltjük ki.
+function ures(nev, [x0, y0, w, h], [bal, fent, jobb, lent], oszlop) {
+  ment(nev, w, h, (x, y) => {
+    const X = x0 + x, Y = y0 + y;
+    return lap.pont(X >= bal && X <= jobb && Y >= fent && Y <= lent ? oszlop : X, Y);
+  });
+}
+ures('ful_sarga', [960, 34, 384, 98], [1012, 48, 1312, 122], 1005);
+ures('ful_lila', [1355, 34, 352, 98], [1412, 46, 1640, 122], 1405);
+ures('kupa_doboz', [466, 41, 209, 92], [566, 56, 658, 118], 562);
+ures('erme_doboz', [705, 41, 209, 92], [802, 56, 896, 118], 798);
+ures('arcimke', [1018, 650, 204, 70], [1062, 660, 1190, 710], 1058);
+
+// a keret az alsó sávból, az elválasztó vonal és az ablak helye nélkül
+ures('keret', [18, 759, 751, 111], [44, 759, 200, 870], 400);
+
+// a kosár ikon: a zöld gombról csak a fehér képpontok
+ment('kosar', 80, 68, (x, y) => { const p = lap.pont(1658 + x, 778 + y); return Math.min(p[0], p[1], p[2]) > 170 ? p : [0, 0, 0, 0]; });
+
+// a minták ablakai a listához (a saját keretük nélkül)
+const ABLAKOK = {
+  csikos: [375, 596], pottyos: [496, 596], csillagos: [615, 596], mehsejtes: [735, 596],
+  cikkcakk: [853, 596], terep: [424, 679], langok: [586, 679], villamok: [748, 679],
+};
+for (const [nev, [x, y]] of Object.entries(ABLAKOK)) kivag(lap, 'ablak_' + nev, [x + 5, y + 5, 101, y > 650 ? 49 : 57]);
+
+// maszk az előnézethez: a labda, az ütő és az asztal kék részei (a háló kimarad)
+ment('elonezet_maszk', 327, 525, (x, y) => {
+  const [r, g, b, a] = lap.pont(19 + x, 166 + y), halo = y >= 357 && y <= 387;
+  return a > 128 && !halo && b > 135 && r < 110 && b - g > (y < 340 ? 15 : 55) ? [255, 255, 255, 255] : [0, 0, 0, 0];
+});
+
+// a háttér (fal, padló) az első elemlapról
+const regi = olvas('Asztali játékbolt UI elemek.png');
+kivag(regi, 'fal', [975, 840, 266, 161]);
+kivag(regi, 'padlo', [1259, 845, 262, 153]);
+// a fülek ikonjai
+kivag(regi, 'ikon_minta', [36, 181, 90, 82]);
+// a paletta mögötti lila hátteret a szélektől befelé átlátszóvá tesszük
 {
-  const [x0, y0, w, h] = [1312, 58, 66, 64], hatter = lap.pont(1450, 90), ures = new Set(), sor = [];
-  const hasonlo = (x, y) => lap.pont(x0 + x, y0 + y).slice(0, 3).reduce((s, v, i) => s + Math.abs(v - hatter[i]), 0) < 36;
-  const jelol = (x, y) => { if (x >= 0 && y >= 0 && x < w && y < h && !ures.has(y * w + x) && hasonlo(x, y)) { ures.add(y * w + x); sor.push([x, y]); } };
+  const [x0, y0, w, h] = [155, 178, 101, 87], kint = new Set(), sor = [];
+  const hatter = (x, y) => { const [r, g, b] = regi.pont(x0 + x, y0 + y); return b > r + 25 && b > g + 40; };
+  const jelol = (x, y) => { if (x >= 0 && y >= 0 && x < w && y < h && !kint.has(y * w + x) && (hatter(x, y) || x < 8 || y < 6 || x > w - 9 || y > h - 7)) { kint.add(y * w + x); sor.push([x, y]); } };
   for (let x = 0; x < w; x++) { jelol(x, 0); jelol(x, h - 1); }
   for (let y = 0; y < h; y++) { jelol(0, y); jelol(w - 1, y); }
   while (sor.length) { const [x, y] = sor.pop(); jelol(x + 1, y); jelol(x - 1, y); jelol(x, y + 1); jelol(x, y - 1); }
-  ment('erme', w, h, (x, y) => (ures.has(y * w + x) ? [0, 0, 0, 0] : lap.pont(x0 + x, y0 + y)));
+  ment('ikon_szin', w, h, (x, y) => (kint.has(y * w + x) ? [0, 0, 0, 0] : regi.pont(x0 + x, y0 + y)));
 }
-
-// maszkok: az ütő piros borítása és az asztal kék lapja, ide kerül a választott minta
-function maszk(nev, [x0, y0, w, h], ide) {
-  ment(nev, w, h, (x, y) => { const [r, g, b, a] = lap.pont(x0 + x, y0 + y); return a > 128 && ide(r, g, b) ? [255, 255, 255, 255] : [0, 0, 0, 0]; });
-}
-maszk('uto_maszk', ELEMEK.uto, (r, g, b) => r > 110 && g < 85 && b < 85 && r - g > 70);
-maszk('asztal_maszk', ELEMEK.asztal, (r, g, b) => b > 135 && r < 90 && b - g > 55);
 
 // ---------- minták textúrái a bolttervből ----------
 const terv = olvas('Pingpongos mintabolt – Csíkos dizájn.png');

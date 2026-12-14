@@ -1,5 +1,5 @@
 /* A bolt a bolt/ mappa képeiből áll, 1584 x 993-as vásznon; a shop.js méretezi a képernyőhöz. */
-#bolt{position:fixed;inset:0;z-index:10;overflow:hidden;background:#2a1a3c;font-family:"Segoe UI",Arial,sans-serif;color:#fff}
+#bolt{position:fixed;inset:0;z-index:10;overflow:hidden;background:#2a1a3c;font-family:Bahnschrift,"Segoe UI",Arial,sans-serif;font-stretch:condensed;color:#fff}
 #bolt[hidden]{display:none}
 #bolt .fal{position:absolute;left:0;top:0;width:100%;height:68%;background:url("bolt/fal.png") center top/cover}
 #bolt .padlo{position:absolute;left:0;bottom:0;width:100%;height:32%;background:url("bolt/padlo.png") center/cover}
@@ -14,51 +14,49 @@
 #bolt .kep{position:absolute;background-repeat:no-repeat;background-size:100% 100%}
 
 /* fejléc */
-#bolt .cim{left:589px;top:14px;width:408px;height:118px;background-image:url("bolt/cim.png");z-index:2;
-  display:flex;align-items:center;justify-content:center;padding-left:110px;color:#1d1530;font-size:62px;font-weight:900}
-#bolt .szamlalo{top:14px;width:207px;height:90px;display:flex;align-items:center;justify-content:center;padding-left:68px;font-size:46px;font-weight:900}
+#bolt .cim{left:588px;top:11px;width:410px;height:118px;background-image:url("bolt/cim.png");z-index:2}
+#bolt .szamlalo{top:13px;width:205px;height:86px;display:flex;align-items:center;justify-content:center;padding-left:68px;font-size:46px;font-weight:700}
 
 /* keretek */
-#bolt .keret{background:#3d3557;background-clip:padding-box;border:22px solid transparent;border-radius:34px;
-  border-image:url("bolt/keret.png") 34 / 30px / 4px}
+#bolt .keret{background:#2f2a47;background-clip:padding-box;border:18px solid transparent;border-radius:30px;
+  border-image:url("bolt/keret.png") 30 / 24px / 4px}
 
 /* fülek: az aktív a sárga, a másik a lila */
-#bolt button.ful{top:143px;width:374px;height:92px;display:flex;align-items:center;justify-content:center;gap:20px;
-  background:url("bolt/ful.png") center/100% 100% no-repeat;color:#e4d8ff;font-size:38px;font-weight:900}
-#bolt button.ful.aktiv{background-image:url("bolt/ful_aktiv.png");color:#1d1530}
-#bolt .vonal{left:70px;top:228px;width:1010px;height:14px;border-style:solid;border-width:0 7px;
-  border-image:url("bolt/vonal.png") 0 12 fill / 0 7px}
+#bolt button.ful{top:141px;width:386px;height:96px;display:flex;align-items:center;justify-content:center;gap:24px;
+  background:url("bolt/ful_lila.png") center/100% 100% no-repeat;color:#e4d8ff;font-size:44px;font-weight:700}
+#bolt button.ful.aktiv{background-image:url("bolt/ful_sarga.png");color:#1d1530}
+#bolt .vonal{left:66px;top:232px;width:1012px;height:8px;background:#d9b9a8;border:2px solid #171226;border-radius:4px}
 
-/* kártyák */
-#bolt .racs{left:80px;top:248px;width:952px;height:528px;padding:12px;display:grid;grid-template-columns:repeat(4,224px);
-  grid-auto-rows:244px;gap:10px;overflow-y:auto;scroll-behavior:smooth;scrollbar-width:none}
+/* lista */
+#bolt .racs{left:80px;top:246px;width:944px;height:540px;padding:6px 8px;overflow-y:auto;scroll-behavior:smooth;scrollbar-width:none}
 #bolt .racs::-webkit-scrollbar{display:none}
-#bolt button.kartya{position:relative;width:224px;height:244px;color:#1d1530;font-size:29px;font-weight:800}
-#bolt .kartya>.alap{position:absolute;left:0;top:0;width:224px;height:244px}
-#bolt .kartya.valasztott>.alap{left:-3px;top:-4px;width:231px;height:251px}
-#bolt .kartya>svg{position:absolute;left:22px;top:22px}
-#bolt .kartya .nev{position:absolute;left:0;top:144px;width:100%}
-#bolt .kartya .ar{position:absolute;left:0;top:184px;width:100%;justify-content:center}
-#bolt .ar{display:flex;align-items:center;gap:10px;font-size:36px;font-weight:900}
-#bolt .kartya>.pipa{position:absolute;right:-6px;top:-8px;width:66px}
+#bolt button.sor{position:relative;display:block;width:928px;height:66px;color:#1d1530;text-align:left;
+  background:url("bolt/sor.png") center/100% 100% no-repeat}
+#bolt button.sor.valasztott{background-image:url("bolt/sor_valasztott.png")}
+#bolt .sor>svg{position:absolute;left:15px;top:9px}
+#bolt .sor>span{position:absolute;top:0;height:66px;display:flex;align-items:center;white-space:nowrap}
+#bolt .sor .nev{left:270px;font-size:34px;font-weight:700}
+#bolt .sor .rovid{left:462px;font-size:23px;font-weight:400}
+#bolt .sor>span.ar{left:763px;top:10px;width:150px;height:47px;justify-content:center;gap:10px;font-size:34px;font-weight:700;
+  background:url("bolt/arcimke.png") center/100% 100%}
+#bolt .ar small{font-size:25px}
+#bolt .sor>img.pipa{position:absolute;left:204px;top:-4px;width:56px}
 
 /* görgetés */
-#bolt button.nyil{left:1033px;width:42px;height:35px;background-size:100% 100%}
-#bolt .sav{left:1043px;top:294px;width:22px;height:438px}
-#bolt .sav>img{position:absolute;left:0;width:22px;height:219px;top:0}
-#bolt .sav>img.alja{top:219px;transform:scaleY(-1)}
-#bolt .csuszka{position:absolute;left:0;width:22px;border-style:solid;border-width:12px 0;
-  border-image:url("bolt/csuszka.png") 22 0 fill / 12px 0}
+#bolt button.nyil{left:1029px;width:38px;height:33px;background-size:100% 100%}
+#bolt .sav{left:1035px;top:292px;width:26px;height:443px}
+#bolt .sav::before{content:"";position:absolute;left:4px;top:0;width:18px;height:100%;background:url("bolt/sav.png") center/100% 100%}
+#bolt .csuszka{position:absolute;left:0;width:26px;border-style:solid;border-width:13px 0;
+  border-image:url("bolt/csuszka.png") 16 0 fill / 13px 0}
 
 /* alsó sáv */
-#bolt button.vissza{left:48px;top:818px;width:134px;height:131px;background:url("bolt/vissza.png") center/100% 100%}
-#bolt .leiras{left:208px;top:818px;width:1334px;height:126px;border-style:solid;border-width:27px 27px 27px 169px;
-  border-image:url("bolt/leiras.png") 30 30 30 190 fill / 27px 27px 27px 169px}
-#bolt .leiras>svg{position:absolute;left:-133px;top:-2px}
-#bolt .leiras>div{position:absolute;left:8px;top:-8px;white-space:nowrap}
-#bolt .leiras b{display:block;font-size:36px;line-height:1.25}
-#bolt .leiras span{font-size:25px;color:#d9d3ea}
-#bolt button.vasarlas{left:1063px;top:824px;width:456px;height:116px;display:flex;align-items:center;justify-content:center;gap:12px;
-  padding-left:116px;padding-right:14px;background:url("bolt/vasarlas.png") center/100% 100%;font-size:34px;font-weight:900;white-space:nowrap;
-  text-shadow:0 3px 0 #0006}
+#bolt button.vissza{left:46px;top:821px;width:138px;height:122px;background:url("bolt/vissza.png") center/100% 100%}
+#bolt .leiras{left:210px;top:818px;width:1334px;height:128px}
+#bolt .leiras>svg{position:absolute;left:14px;top:0}
+#bolt .leiras>div{position:absolute;left:204px;top:3px;white-space:nowrap}
+#bolt .leiras>div::before{content:"";position:absolute;left:-30px;top:0;width:4px;height:86px;background:#d9b9a8;border-radius:2px}
+#bolt .leiras b{display:block;font-size:38px;line-height:1.2;font-weight:700}
+#bolt .leiras span{font-size:27px;color:#e9e4f7}
+#bolt button.vasarlas{left:1054px;top:831px;width:458px;height:100px;display:flex;align-items:center;justify-content:center;gap:14px;
+  background:url("bolt/vasarlas.png") center/100% 100%;font-size:40px;font-weight:700;white-space:nowrap;text-shadow:0 3px 0 #0006}
 #bolt button.vasarlas:disabled{filter:grayscale(1) brightness(.85);cursor:default}
